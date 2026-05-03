@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack Pro — Your Financial Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- AUTH OVERLAY -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-bg-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">FinTrack Pro</span>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" data-tab="register" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Your password" required />
+        </div>
+        <div id="loginError" class="auth-error hidden"></div>
+        <button type="submit" class="btn-auth" id="loginBtn">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader hidden">⟳</span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Alex Johnson" required />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min. 6 characters" required minlength="6" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Monthly Income ($)</label>
+            <input type="number" id="regIncome" placeholder="5000" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Savings Goal ($)</label>
+            <input type="number" id="regSavingsGoal" placeholder="10000" min="0" />
+          </div>
+        </div>
+        <div id="registerError" class="auth-error hidden"></div>
+        <button type="submit" class="btn-auth" id="registerBtn">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loader hidden">⟳</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="main-app hidden">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">FinTrack Pro</span>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a href="#hero" class="nav-item active" data-section="hero">
+          <span class="nav-icon">⌂</span><span class="nav-label">Home</span>
+        </a></li>
+        <li><a href="#dashboard" class="nav-item" data-section="dashboard">
+          <span class="nav-icon">◉</span><span class="nav-label">Dashboard</span>
+        </a></li>
+        <li><a href="#addTransaction" class="nav-item" data-section="addTransaction">
+          <span class="nav-icon">⊕</span><span class="nav-label">Add Transaction</span>
+        </a></li>
+        <li><a href="#transactions" class="nav-item" data-section="transactions">
+          <span class="nav-icon">≡</span><span class="nav-label">Transactions</span>
+        </a></li>
+        <li><a href="#analytics" class="nav-item" data-section="analytics">
+          <span class="nav-icon">↗</span><span class="nav-label">Analytics</span>
+        </a></li>
+      </ul>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Loading...</span>
+          <span class="user-role">Premium Member</span>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()" title="Logout">⏏</button>
+      </div>
+    </nav>
+
+    <!-- HAMBURGER -->
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- MAIN CONTENT -->
+    <main class="content" id="mainContent">
+
+      <!-- HERO SECTION -->
+      <section id="hero" class="section hero-section">
+        <div class="hero-bg">
+          <div class="hero-orb hero-orb-1"></div>
+          <div class="hero-orb hero-orb-2"></div>
+          <div class="hero-grid"></div>
+        </div>
+        <div class="hero-content">
+          <div class="hero-badge">✦ Your Financial Command Center</div>
+          <h1 class="hero-title">
+            Hello, <span class="hero-name gradient-text" id="heroUserName">there</span> 👋
+          </h1>
+          <p class="hero-subtitle">Track every dollar, grow every dream. Your complete financial universe at a glance.</p>
+          <div class="hero-stats" id="heroStats">
+            <div class="hero-stat">
+              <span class="stat-value gradient-text" id="heroBalance">$0</span>
+              <span class="stat-label">Current Balance</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="stat-value teal-text" id="heroIncome">$0</span>
+              <span class="stat-label">Total Income</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="stat-value coral-text" id="heroExpense">$0</span>
+              <span class="stat-label">Total Expenses</span>
+            </div>
+          </div>
+          <div class="hero-cta">
+            <button class="btn-primary" onclick="scrollToSection('addTransaction')">Add Transaction ⊕</button>
+            <button class="btn-secondary" onclick="scrollToSection('analytics')">View Analytics ↗</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD SECTION -->
+      <section id="dashboard" class="section dashboard-section">
+        <div class="section-header">
+          <div>
+            <span class="section-badge">Overview</span>
+            <h2 class="section-title">Dashboard</h2>
+          </div>
+          <div class="section-date" id="currentDate"></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Card: Balance -->
+          <div class="dash-card card-balance" id="cardBalance">
+            <div class="card-icon">◈</div>
+            <div class="card-content">
+              <span class="card-label">Net Balance</span>
+              <span class="card-value" id="dashBalance">$0.00</span>
+              <span class="card-change" id="dashBalanceChange">↑ All time</span>
+            </div>
+            <div class="card-glow"></div>
+          </div>
+
+          <!-- Card: Income -->
+          <div class="dash-card card-income">
+            <div class="card-icon">↑</div>
+            <div class="card-content">
+              <span class="card-label">Total Income</span>
+              <span class="card-value" id="dashIncome">$0.00</span>
+              <span class="card-change teal">All earnings</span>
+            </div>
+            <div class="card-glow glow-teal"></div>
+          </div>
+
+          <!-- Card: Expense -->
+          <div class="dash-card card-expense">
+            <div class="card-icon">↓</div>
+            <div class="card-content">
+              <span class="card-label">Total Expenses</span>
+              <span class="card-value" id="dashExpense">$0.00</span>
+              <span class="card-change coral">All spending</span>
+            </div>
+            <div class="card-glow glow-coral"></div>
+          </div>
+
+          <!-- Savings Goal Card -->
+          <div class="dash-card card-savings">
+            <div class="card-icon">◎</div>
+            <div class="card-content">
+              <span class="card-label">Savings Progress</span>
+              <span class="card-value" id="dashSavings">$0.00</span>
+              <div class="savings-bar-wrap">
+                <div class="savings-bar-track">
+                  <div class="savings-bar-fill" id="savingsBarFill"></div>
+                </div>
+                <span class="savings-pct" id="savingsPct">0%</span>
+              </div>
+              <span class="card-change lavender">Goal: <span id="savingsGoalVal">$0</span></span>
+            </div>
+            <div class="card-glow glow-lavender"></div>
+          </div>
+        </div>
+
+        <!-- Quick Settings -->
+        <div class="quick-settings-card">
+          <div class="qs-header">
+            <h3>Financial Profile</h3>
+            <button class="btn-edit" onclick="toggleEditProfile()">Edit ✎</button>
+          </div>
+          <div class="qs-fields" id="profileDisplay">
+            <div class="qs-field">
+              <span class="qs-label">Monthly Income</span>
+              <span class="qs-val" id="profileIncome">$0</span>
+            </div>
+            <div class="qs-field">
+              <span class="qs-label">Savings Goal</span>
+              <span class="qs-val" id="profileGoal">$0</span>
+            </div>
+          </div>
+          <form class="qs-edit-form hidden" id="editProfileForm" onsubmit="updateProfile(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Monthly Income</label>
+                <input type="number" id="editIncome" placeholder="5000" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Savings Goal</label>
+                <input type="number" id="editGoal" placeholder="10000" min="0" />
+              </div>
+            </div>
+            <button type="submit" class="btn-save">Save Changes</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ADD TRANSACTION SECTION -->
+      <section id="addTransaction" class="section add-tx-section">
+        <div class="section-header">
+          <div>
+            <span class="section-badge">Record</span>
+            <h2 class="section-title">Add Transaction</h2>
+          </div>
+        </div>
+        <div class="add-tx-layout">
+          <div class="add-tx-card">
+            <div class="tx-type-toggle">
+              <button class="tx-type-btn active" id="btnExpense" onclick="setTxType('expense')">
+                <span>↓</span> Expense
+              </button>
+              <button class="tx-type-btn" id="btnIncome" onclick="setTxType('income')">
+                <span>↑</span> Income
+              </button>
+            </div>
+            <form id="txForm" onsubmit="handleAddTransaction(event)">
+              <div class="amount-input-wrap">
+                <span class="amount-prefix">$</span>
+                <input type="number" id="txAmount" placeholder="0.00" min="0.01" step="0.01" required class="amount-input" />
+              </div>
+              <div class="form-group">
+                <label>Category</label>
+                <div class="category-chips" id="categoryChips">
+                  <!-- Populated by JS -->
+                </div>
+                <input type="text" id="txCategory" placeholder="Or type custom category..." required class="category-custom" />
+              </div>
+              <div class="form-group">
+                <label>Note (optional)</label>
+                <input type="text" id="txNote" placeholder="What was this for?" />
+              </div>
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="txDate" />
+              </div>
+              <div id="txError" class="auth-error hidden"></div>
+              <div id="txSuccess" class="auth-success hidden"></div>
+              <button type="submit" class="btn-add-tx" id="addTxBtn">
+                <span class="btn-text">Add Transaction</span>
+                <span class="btn-loader hidden">⟳</span>
+              </button>
+            </form>
+          </div>
+          <div class="recent-summary">
+            <h3>Recent Activity</h3>
+            <div class="recent-list" id="recentList">
+              <div class="empty-state">No transactions yet</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS SECTION -->
+      <section id="transactions" class="section tx-section">
+        <div class="section-header">
+          <div>
+            <span class="section-badge">History</span>
+            <h2 class="section-title">All Transactions</h2>
+          </div>
+          <div class="tx-filters">
+            <select id="filterType" onchange="filterTransactions()" class="filter-select">
+              <option value="">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <input type="text" id="filterSearch" onkeyup="filterTransactions()" placeholder="Search..." class="filter-search" />
+          </div>
+        </div>
+        <div class="tx-list" id="txList">
+          <div class="loading-state">Loading transactions...</div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS SECTION -->
+      <section id="analytics" class="section analytics-section">
+        <div class="section-header">
+          <div>
+            <span class="section-badge">Insights</span>
+            <h2 class="section-title">Analytics</h2>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card chart-main">
+            <div class="chart-header">
+              <div>
+                <h3>Income vs Expenses</h3>
+                <p>Monthly comparison over time</p>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-dot teal-bg"></span><span>Income</span>
+                <span class="legend-dot coral-bg"></span><span>Expenses</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="incomeExpenseChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-savings">
+            <div class="chart-header">
+              <div>
+                <h3>Savings Growth</h3>
+                <p>Cumulative savings over time</p>
+              </div>
+              <span class="legend-dot lavender-bg"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="savingsChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-categories">
+            <h3>Expense Breakdown</h3>
+            <div class="category-breakdown" id="categoryBreakdown">
+              <div class="empty-state">No data available</div>
+            </div>
+          </div>
+          <div class="insights-card">
+            <h3>💡 Smart Insights</h3>
+            <div class="insights-list" id="insightsList">
+              <div class="empty-state">Add transactions to see insights</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden">
+    <span id="toastMsg"></span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
